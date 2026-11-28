@@ -17,6 +17,7 @@ import 'package:fluffychat/main.dart';
 import 'package:fluffychat/utils/notification_background_handler.dart';
 import 'package:fluffychat/utils/push_helper.dart';
 import 'package:fluffychat/widgets/fluffy_chat_app.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
@@ -367,6 +368,10 @@ class BackgroundPush {
             e,
             e is String ? null : s,
           );
+          // Firebase is not initialized in this build (no
+          // google-services.json). Retrying cannot help and only delays
+          // the "push not available" warning.
+          if (e is PlatformException && e.code == 'fcm_unavailable') break;
         }
       }
       if (_fcmToken == null) {
