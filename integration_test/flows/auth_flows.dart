@@ -51,7 +51,12 @@ extension AuthFlows on FluffyChatTester {
   }
 
   Future<void> skipNoNotificationsDialog() async {
-    if (await isVisible('Push notifications not available')) {
+    // Without Firebase the warning only shows after the FCM token request
+    // fails, a few seconds after the login.
+    if (await isVisible(
+      'Push notifications not available',
+      timeout: const Duration(seconds: 10),
+    )) {
       await tapOn('Do not show again');
     }
   }
